@@ -55,6 +55,9 @@ local mapped = {} --empty map, should be able to be saved and loaded upon script
 mod.hook.register("system_post_startup", "list_generation", function()
   midi_table = n.generate_table(midi_channels)
   current_script = "none"
+  if not util.file_exists(_path.data .. "14b-mod") then
+    util.make_dir(_path.data .. "14b-mod")
+  end
   if util.file_exists(_path.data .. "14b-mod/midi_device.txt") then
     current_midi_device = n.load_midi_device()
   else
@@ -82,6 +85,9 @@ end)
 
 -- init/deinit functions
 n.init = function()
+  if not util.file_exists(_path.data .. "14b-mod") then
+    util.make_dir(_path.data .. "14b-mod")
+  end
   if #p_list == 0 then
       p_list = n.generate_list()
   end
@@ -335,6 +341,9 @@ function n.load_midi_device()
 end
 
 function n.save_midi_device()
+  if not util.file_exists(_path.data .. "14b-mod") then
+    util.make_dir(_path.data .. "14b-mod")
+  end
   local md = {}
   md[1] = current_midi_device
   tab.save(md, _path.data .. "14b-mod/midi_device.txt")
@@ -345,6 +354,10 @@ end
 -- Save/load mappings
 
 function n.save_maps()
+  if not util.file_exists(_path.data .. "14b-mod") then
+    util.make_dir(_path.data .. "14b-mod")
+  end
+  
   local save_name
   if current_script then
     save_name = current_script
@@ -352,9 +365,21 @@ function n.save_maps()
     save_name = "none"
   end
   tab.save(mapped, _path.data .. "14b-mod/" .. save_name .. ".txt")
+  screen.clear()
+  screen.move(64, 32)
+  screen.text_center("Mappings saved")
+  screen.update()
+  clock.run(function()
+    clock.sleep(0.7)
+    n.redraw()
+  end)
 end
 
 function n.load_maps()
+  if not util.file_exists(_path.data .. "14b-mod") then
+    util.make_dir(_path.data .. "14b-mod")
+  end
+  
   local load_name
   if current_script then
     load_name = current_script
@@ -363,6 +388,14 @@ function n.load_maps()
   end
   if util.file_exists(_path.data .. "14b-mod/" .. load_name .. ".txt") then
     mapped = tab.load(_path.data .. "14b-mod/" .. load_name .. ".txt")
+    screen.clear()
+    screen.move(64, 32)
+    screen.text_center("Mappings loaded")
+    screen.update()
+    clock.run(function()
+      clock.sleep(0.7)
+      n.redraw()
+    end)
   end
 end
 

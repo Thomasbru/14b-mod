@@ -365,6 +365,14 @@ function n.save_maps()
     save_name = "none"
   end
   tab.save(mapped, _path.data .. "14b-mod/" .. save_name .. ".txt")
+  screen.clear()
+  screen.move(64, 32)
+  screen.text_center("Mappings saved")
+  screen.update()
+  clock.run(function()
+    clock.sleep(0.7)
+    n.redraw()
+  end)
 end
 
 function n.load_maps()
@@ -377,6 +385,17 @@ function n.load_maps()
     load_name = current_script
   else
     load_name = "none"
+  end
+  if util.file_exists(_path.data .. "14b-mod/" .. load_name .. ".txt") then
+    mapped = tab.load(_path.data .. "14b-mod/" .. load_name .. ".txt")
+    screen.clear()
+    screen.move(64, 32)
+    screen.text_center("Mappings loaded")
+    screen.update()
+    clock.run(function()
+      clock.sleep(0.7)
+      n.redraw()
+    end)
   end
 end
 
